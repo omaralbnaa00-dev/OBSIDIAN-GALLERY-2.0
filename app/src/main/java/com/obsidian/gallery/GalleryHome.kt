@@ -100,7 +100,7 @@ fun GalleryHome(hasAccess: Boolean, onRequestAccess: () -> Unit) {
 
 @Composable
 private fun EmptyState(title: String, subtitle: String, action: String? = null, onAction: (() -> Unit)? = null) {
-    Column(Modifier.fillMaxWidth().weight(1f).padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    Column(Modifier.fillMaxWidth().fillMaxHeight().padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(Icons.Rounded.PhotoLibrary, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(46.dp))
         Spacer(Modifier.height(18.dp))
         Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
