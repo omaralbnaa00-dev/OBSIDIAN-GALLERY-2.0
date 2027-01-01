@@ -53,7 +53,7 @@ fun PhotoEditor(item: GalleryMedia, onClose: () -> Unit) {
     val preview = remember(source, brightness, contrast, saturation, rotation) {
         source?.let { original ->
             runCatching {
-                val matrix = ColorMatrix().apply { setToSaturation(saturation) }
+                val matrix = ColorMatrix().apply { setSaturation(saturation) }
                 val c = contrast
                 val b = brightness * 255f
                 val adjust = ColorMatrix(floatArrayOf(
