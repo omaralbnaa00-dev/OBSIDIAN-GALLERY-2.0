@@ -1,6 +1,8 @@
 package com.obsidian.gallery
 
 import android.os.Bundle
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -8,20 +10,27 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
-import android.content.pm.PackageManager
-import android.os.Build
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.rgb(13, 14, 17)
         window.navigationBarColor = android.graphics.Color.rgb(13, 14, 17)
-        setContent { ObsidianTheme { ObsidianApp() } }
+        setContent {
+            val prefs = remember { getSharedPreferences("obsidian_settings", MODE_PRIVATE) }
+            var themeMode by remember { mutableIntStateOf(prefs.getInt("theme_mode", 0)) }
+            ObsidianTheme(themeMode) {
+                ObsidianApp(themeMode = themeMode, onThemeChange = {
+                    themeMode = it
+                    prefs.edit().putInt("theme_mode", it).apply()
+                })
+            }
+        }
     }
 }
 
 @Composable
-fun ObsidianApp() {
+fun ObsidianApp(themeMode: Int, onThemeChange: (Int) -> Unit) {
     val context = LocalContext.current
     val permissions = remember {
         when {
@@ -45,6 +54,8 @@ fun ObsidianApp() {
     }
     GalleryHome(
         hasAccess = granted,
-        onRequestAccess = { launcher.launch(permissions) }
+        onRequestAccess = { launcher.launch(permissions) },
+        themeMode = themeMode,
+        onThemeChange = onThemeChange
     )
 }
