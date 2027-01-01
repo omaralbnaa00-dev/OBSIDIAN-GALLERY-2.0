@@ -28,5 +28,5 @@ private val ObsidianLight = lightColorScheme(
 
 @Composable
 fun ObsidianTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) ObsidianDark else ObsidianDark, content = content)
+    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) ObsidianDark else ObsidianLight, content = content)
 }
