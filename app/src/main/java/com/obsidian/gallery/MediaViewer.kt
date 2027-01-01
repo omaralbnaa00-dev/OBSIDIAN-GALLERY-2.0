@@ -1,5 +1,6 @@
 package com.obsidian.gallery
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
@@ -30,21 +31,27 @@ fun MediaViewer(item: GalleryMedia, onClose: () -> Unit) {
         if (item.isVideo) ExoPlayer.Builder(context).build().apply {
             setMediaItem(MediaItem.fromUri(item.uri))
             prepare()
+            playWhenReady = false
         } else null
     }
-    DisposableEffect(player) {
-        onDispose { player?.release() }
-    }
+    DisposableEffect(player) { onDispose { player?.release() } }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose) { Icon(Icons.Rounded.ArrowBack, "رجوع") }
             Spacer(Modifier.weight(1f))
-            IconButton(onClick = { }) { Icon(Icons.Rounded.Share, "مشاركة") }
+            IconButton(onClick = {
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = if (item.isVideo) "video/*" else "image/*"
+                    putExtra(Intent.EXTRA_STREAM, item.uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                runCatching { context.startActivity(Intent.createChooser(send, "مشاركة باستخدام")) }
+            }) { Icon(Icons.Rounded.Share, "مشاركة") }
         }
         if (item.isVideo && player != null) {
             AndroidView(
-                factory = { ctx -> PlayerView(ctx).apply { this.player = player; useController = true } },
+                factory = { ctx -> PlayerView(ctx).apply { this.player = player; useController = true; setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING) } },
                 modifier = Modifier.fillMaxSize()
             )
         } else {
@@ -59,7 +66,10 @@ fun MediaViewer(item: GalleryMedia, onClose: () -> Unit) {
                 AsyncImage(
                     model = item.uri,
                     contentDescription = null,
-                    modifier = Modifier.fillMaxWidth().graphicsLayer(scaleX = scale, scaleY = scale, translationX = offsetX, translationY = offsetY),
+                    modifier = Modifier.fillMaxWidth().graphicsLayer(
+                        scaleX = scale, scaleY = scale,
+                        translationX = offsetX, translationY = offsetY
+                    ),
                     contentScale = ContentScale.Fit
                 )
             }
