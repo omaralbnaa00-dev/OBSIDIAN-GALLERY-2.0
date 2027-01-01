@@ -17,7 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import coil.compose.AsyncImage
 
-internal data class GalleryMedia(val id: Long, val uri: android.net.Uri, val isVideo: Boolean, val date: Long)
+data class GalleryMedia(val id: Long, val uri: android.net.Uri, val isVideo: Boolean, val date: Long)
 
 @Composable
 fun GalleryHome(hasAccess: Boolean, onRequestAccess: () -> Unit) {
