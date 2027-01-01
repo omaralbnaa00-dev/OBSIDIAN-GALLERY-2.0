@@ -5,7 +5,6 @@ import android.provider.MediaStore
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -18,14 +17,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import coil.compose.AsyncImage
 
-private data class GalleryMedia(val id: Long, val uri: android.net.Uri, val isVideo: Boolean, val date: Long)
+internal data class GalleryMedia(val id: Long, val uri: android.net.Uri, val isVideo: Boolean, val date: Long)
 
 @Composable
 fun GalleryHome(hasAccess: Boolean, onRequestAccess: () -> Unit) {
     val context = LocalContext.current
-    var selectedTab by remember { mutableStateOf(0) }
+    var selectedTab by remember { mutableIntStateOf(0) }
     var media by remember { mutableStateOf<List<GalleryMedia>>(emptyList()) }
     var selected by remember { mutableStateOf<GalleryMedia?>(null) }
+
     LaunchedEffect(hasAccess) {
         if (hasAccess) {
             val found = mutableListOf<GalleryMedia>()
@@ -48,14 +48,16 @@ fun GalleryHome(hasAccess: Boolean, onRequestAccess: () -> Unit) {
             media = found
         }
     }
+
     selected?.let { item ->
         MediaViewer(item, onClose = { selected = null })
         return
     }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            NavigationBar(containerColor = Color(0xFF15171C), contentColor = Color.White) {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface) {
                 listOf(Icons.Rounded.PhotoLibrary to "المكتبة", Icons.Rounded.Album to "الألبومات", Icons.Rounded.AutoFixHigh to "الاستوديو", Icons.Rounded.Settings to "الإعدادات").forEachIndexed { index, pair ->
                     NavigationBarItem(selected = selectedTab == index, onClick = { selectedTab = index }, icon = { Icon(pair.first, null) }, label = { Text(pair.second) })
                 }
@@ -88,8 +90,8 @@ fun GalleryHome(hasAccess: Boolean, onRequestAccess: () -> Unit) {
                         }
                     }
                 }
-                1 -> EmptyState("ألبوماتك", "قريبًا: تنظيم المجموعات وإدارتها.")
-                2 -> EmptyState("استوديو الإبداع", "أدوات تحرير الصور والفيديو قيد البناء.")
+                1 -> EmptyState("ألبوماتك", "إدارة الألبومات قادمة في المرحلة التالية.")
+                2 -> EmptyState("استوديو الإبداع", "نبني الآن أدوات تحرير غير تدميرية مع التراجع والتصدير.")
                 else -> EmptyState("إعدادات OBSIDIAN", "الثيم واللغة والإيماءات والخصوصية.")
             }
         }
