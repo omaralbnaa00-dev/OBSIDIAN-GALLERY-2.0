@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
@@ -24,6 +25,7 @@ import coil.compose.AsyncImage
 @Composable
 fun MediaViewer(item: GalleryMedia, onClose: () -> Unit) {
     val context = LocalContext.current
+    var editing by remember(item.id) { mutableStateOf(false) }
     var scale by remember(item.id) { mutableFloatStateOf(1f) }
     var offsetX by remember(item.id) { mutableFloatStateOf(0f) }
     var offsetY by remember(item.id) { mutableFloatStateOf(0f) }
@@ -36,9 +38,17 @@ fun MediaViewer(item: GalleryMedia, onClose: () -> Unit) {
     }
     DisposableEffect(player) { onDispose { player?.release() } }
 
+    if (editing && !item.isVideo) {
+        PhotoEditor(item, onClose = { editing = false })
+        return
+    }
+
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose) { Icon(Icons.Rounded.ArrowBack, "رجوع") }
+            if (!item.isVideo) {
+                IconButton(onClick = { editing = true }) { Icon(Icons.Rounded.Edit, "تعديل الصورة") }
+            }
             Spacer(Modifier.weight(1f))
             IconButton(onClick = {
                 val send = Intent(Intent.ACTION_SEND).apply {
